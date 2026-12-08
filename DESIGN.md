@@ -95,7 +95,7 @@ HOME
 │                             279  │ 100%                       │
 ├───────────────────────────────────────────────────────────────┤
 │ [Q] What has he built?                                        │  index list
-│  Get2Share     Events / Social      ● Live   share.get2.one → │  + cursor preview
+│  Get2Share     Events / Social      ● Live   get2share.app →  │  + cursor preview
 │  ...8 rows                                                    │
 ├───────────────────────────────────────────────────────────────┤
 │ [Q] Where else has he worked?                                 │  timeline rows
