@@ -31,7 +31,7 @@ export const FALLBACK_SECTIONS: FallbackSection[] = [
   },
   {
     id: 'experience',
-    tags: ['experience', 'resume', 'work', 'job', 'career', 'history', 'employer', 'lyft', 'crop', 'urban alchemy', 'tutor', 'aspire'],
+    tags: ['experience', 'work', 'job', 'career', 'history', 'employer', 'lyft', 'crop', 'urban alchemy', 'tutor', 'aspire'],
     content: `### 💼 Professional Experience Summary
 * **Lyft — AI Transformation Lead / Project Specialist (Apprentice)** (Aug 2025 – Aug 2026): Built an enterprise AI-literacy program from zero — 879+ nominations processed, 279 verified Champions, 100% business-unit coverage. Completed as a U.S. Department of Labor Registered Apprenticeship.
 * **Get2 — Founder & Product Builder** (Jun 2023 – Present): Solo-built ${GET2_PROJECTS.length} consumer products spanning games, civic tech, and retail tech — from live launches to early-stage concepts.
