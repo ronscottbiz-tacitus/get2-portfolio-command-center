@@ -1,0 +1,7 @@
+---
+const { href = '#ask', label = 'Ask about Ron' } = Astro.props as { href?: string; label?: string };
+---
+<a class="pill" href={href} data-pill data-curtain="You get to ask.">
+  <span class="pill__q" aria-hidden="true">Q</span>
+  <span class="pill__label"><span data-pill-label>{label}</span></span>
+</a>

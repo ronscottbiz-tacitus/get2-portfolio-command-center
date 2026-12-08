@@ -1,0 +1,16 @@
+---
+import { nav, site } from '../data/site';
+const { home = false } = Astro.props as { home?: boolean };
+---
+<header class="frame">
+  <div class="frame__id">
+    <a class="frame__name" href="/" data-curtain="Who is Ron Scott?">{site.name}</a>
+    <span class="status frame__status"><span class="status__dot" aria-hidden="true"></span>{site.availability}</span>
+  </div>
+  <div class="frame__running" aria-hidden="true" data-running-wrap><span class="qtick"></span><span data-running></span></div>
+  <nav class="frame__nav" aria-label="Sections">
+    {nav.map((n) => (
+      <a class="nav-link" href={home ? `#${n.id}` : n.href} data-nav={n.id} data-curtain="Who is Ron Scott?">{n.label}</a>
+    ))}
+  </nav>
+</header>

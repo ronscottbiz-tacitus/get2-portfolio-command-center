@@ -1,0 +1,33 @@
+---
+import { askSection, site } from '../data/site';
+interface Props { context?: string; heading?: string; intro?: string; suggestions?: string[]; placeholder?: string }
+const { context = '', heading = askSection.heading, intro = askSection.intro, suggestions = askSection.suggestions, placeholder = 'Type a question about Ron' } = Astro.props;
+---
+<section class="sec ask-sec wrap" id="ask" data-chapter="ask" data-chapter-q={heading} aria-labelledby="ask-h" data-chat data-context={context}>
+  <div class="grid">
+    <p class="who speaker">Your turn</p>
+    <div class="content">
+      <h2 class="ask-sec__head" id="ask-h" data-q>{heading}</h2>
+      <p class="ask-sec__intro prose muted">{intro}</p>
+    </div>
+  </div>
+  <div class="thread" data-thread role="log" aria-label="Your questions and answers"></div>
+  <div class="grid">
+    <div class="content">
+      <form class="ask chat__form" data-chat-form>
+        <label class="sr-only" for="chat-input">Your question about Ron</label>
+        <input class="ask__input" id="chat-input" name="q" type="text" maxlength="500" autocomplete="off" placeholder={placeholder} required />
+        <button class="btn ask__send" type="submit" data-send data-fill><span class="btn__fill" aria-hidden="true"></span>Ask</button>
+      </form>
+      <div class="chat__foot">
+        <span><span data-charcount>0/500</span> characters</span>
+        <button class="chat__clear" type="button" data-clear hidden>Clear conversation</button>
+      </div>
+      <p class="sr-only" role="status" data-status></p>
+      <div class="chips" role="group" aria-label="Suggested questions">
+        {suggestions.map((s) => <button class="chip" type="button" data-suggest={s}>{s}</button>)}
+      </div>
+      <noscript><p class="prose muted" style="margin-top:1.5rem">The chat needs JavaScript. You can <a class="link" href={site.linkedin}>message Ron on LinkedIn</a> instead.</p></noscript>
+    </div>
+  </div>
+</section>

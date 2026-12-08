@@ -1,7 +1,7 @@
 // Ron Scott — professional profile data. Synthesized from master resume sources
 // (Master Resume Portfolio, Figma/DA Resume, and Sept 2026 resume), cross-checked
-// against live project data in projects.ts. Direct contact info intentionally
-// omitted — see grounding.ts for chatbot contact-handling instructions.
+// against live project data in projects.ts. Contact details live in contact.ts
+// (email, LinkedIn, résumé). Never add a phone number.
 
 export interface ProfileInfo {
   name: string;
@@ -30,7 +30,7 @@ export const PROFILE_INFO: ProfileInfo = {
   role: 'Designer, Builder & AI-Native Product Practitioner',
   location: 'Oakland, CA / San Francisco Bay Area',
   bio:
-    "I'm a designer, builder, and AI practitioner based in Oakland, CA. I build things — always have. I hold two Associate degrees with honors, several certifications, and years of experience mentoring students. Since 2023, I've built a portfolio of consumer apps from zero, spoken at Figma's global headquarters, earned four Google Professional Certificates, completed a U.S. Department of Labor Registered Apprenticeship, and run AI-enabled programs at enterprise scale at Lyft. Get2 — the company I founded — is built on the premise that what you're obligated to do can become what you get to do.",
+    "I'm a designer, builder, and AI practitioner based in Oakland, CA. I build things — always have. I hold two Associate degrees with honors, several certifications, and years of experience mentoring students. Since 2023, I've built a portfolio of consumer apps from zero, spoken at Figma's global headquarters, earned four Google certificates (two Professional Certificates and two Essentials certificates), completed a U.S. Department of Labor Registered Apprenticeship, and run AI-enabled programs at enterprise scale at Lyft. Get2 — the company I founded — is built on the premise that what you're obligated to do can become what you get to do.",
 };
 
 export const EXPERIENCE: ExperienceEntry[] = [
@@ -41,11 +41,11 @@ export const EXPERIENCE: ExperienceEntry[] = [
     summary:
       'Culture & Belonging team. Designed, launched, and operated an enterprise AI-literacy program from zero; completed as a U.S. Department of Labor Registered Apprenticeship.',
     highlights: [
-      'Built the Amplify AI Champions program end-to-end: intake model, prioritization framework, three-tiered credential system, playbooks, and tracking infrastructure',
+      'Co-built the Amplify AI Champions program end-to-end with Sabrina: intake model, prioritization framework, three-tiered credential system, playbooks, and tracking infrastructure',
       '879+ nominations processed, 91% conversion rate, 279 verified Champions across 100% of business units',
       'Evaluated Gemini 1.5 Pro instruction-capacity thresholds and Workato as an enterprise automation platform; consolidated 5 fragmented AI tools into one unified dashboard',
       'Maintained 90% project-phase efficiency and 95%+ documentation accuracy with zero rework',
-      'Built the original AI-powered interactive portfolio at portfolio.get2.one — the direct predecessor to this site',
+      'Built the first version of the AI-powered interactive portfolio at portfolio.get2.one',
     ],
   },
   {
@@ -53,7 +53,7 @@ export const EXPERIENCE: ExperienceEntry[] = [
     title: 'Founder & Product Builder',
     timeline: 'Jun 2023 – Present',
     summary:
-      'Founded and operate the Get2 product family solo — full 0-to-1 ownership of design, front-end development, and product decisions across every project (see projects.ts).',
+      'Founded and operate the Get2 product family solo — full 0-to-1 ownership of design, front-end development, and product decisions across every project.',
     highlights: [
       'Shipped 7 live/prototype consumer products spanning games, civic tech, retail tech, and social apps',
       'Built the Get2 brand identity, motion system, and visual language from scratch',

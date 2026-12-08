@@ -1,0 +1,35 @@
+---
+import { contactSection, site } from '../data/site';
+import Arrow from './Arrow.astro';
+const year = 2026;
+---
+<footer class="foot wrap" id="contact" data-chapter="contact" data-chapter-q={contactSection.question}>
+  <div class="grid qline">
+    <div class="speaker"><span class="qmark" aria-hidden="true">Q</span></div>
+    <h2 class="q content" data-q>{contactSection.question}</h2>
+  </div>
+  <div class="grid sec__body">
+    <p class="who speaker">Ron</p>
+    <div class="content">
+      <p class="lede">{contactSection.answer}</p>
+      <ul class="contact" aria-label="Contact">
+        <li><span class="label">Email</span><a class="contact__a" href={`mailto:${site.email}`}>{site.email}</a></li>
+        <li><span class="label">LinkedIn</span><a class="contact__a" href={site.linkedin} rel="noopener" target="_blank">linkedin.com/in/ronaldscott<span class="sr-only"> (opens in a new tab)</span></a></li>
+        {site.resume && <li><span class="label">Résumé</span><a class="contact__a" href={site.resume} target="_blank">Résumé (PDF)<span class="sr-only"> (opens in a new tab)</span></a></li>}
+      </ul>
+      <div class="foot__cta">
+        <a class="btn btn--big" href={`mailto:${site.email}`} data-fill>
+          <span class="btn__fill" aria-hidden="true"></span>Email Ron <Arrow />
+        </a>
+        <a class="foot__get2" href={site.get2} rel="noopener" target="_blank">
+          <img src="/media/get2-logo-B-white.svg" alt="Get2" width="88" height="26" loading="lazy" decoding="async" />
+          <span>the company I founded <span class="sr-only">(opens in a new tab)</span></span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <div class="foot__small">
+    <span>© {year} {site.name}. {site.location}.</span>
+    <span>Set in Archivo. Built with Astro. Chat answers by Claude.</span>
+  </div>
+</footer>

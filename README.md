@@ -1,72 +1,56 @@
-# Ron Scott | Portfolio Command Center
+# Ron Scott portfolio
 
-**Live at [portfolio.get2.one](https://portfolio.get2.one)**
+An interview already in progress: the questions recruiters ask, answered by Ron, then your turn.
+Design notes, references and decisions are in `DESIGN.md`.
 
-An interactive portfolio site — not just a static resume. Every project is
-presented as a browser-chrome styled card with real screenshots/video, and a
-Gemini-powered chatbot answers questions about the work grounded in the
-actual project and resume data, not generic guesses.
+The previous React + Gemini version of this site is tagged `v1-react-gemini`.
 
-## Why this exists
+## Run it
 
-Most portfolios are read passively. This one is designed to be *queried* —
-a hiring manager can ask "what did you build at Lyft?" or "walk me through
-the Get2 projects" and get an answer sourced directly from real project data
-(`src/data/projects.ts`, `src/data/profile.ts`), not a canned script.
-
-## Stack
-
-- **React + TypeScript + Vite** — frontend
-- **Tailwind CSS** — styling
-- **Express** — thin server layer, proxies the Gemini API and serves the
-  built frontend with explicit cache-control rules (see below)
-- **Google Gemini API** — powers the chatbot
-- **Google Cloud Run** — hosting, with a custom domain mapping to
-  `portfolio.get2.one`
-
-## Architecture notes worth knowing
-
-- **Chatbot grounding**: the chatbot's knowledge is generated dynamically
-  from `src/data/profile.ts` and `src/data/projects.ts` at request time
-  (`src/data/grounding.ts`) — facts can't drift stale, because there's
-  nothing hardcoded to go stale. Update the data files, the chatbot's
-  answers update with them.
-- **Cache-control**: `server.ts` sets different caching rules per asset
-  type — `index.html` is always revalidated (`no-cache`), hashed JS/CSS
-  bundles are cached for a year (safe, since their filename changes on
-  every build), and project images/videos get a 1-hour cache so updates to
-  a fixed filename (like a project's screenshot) show up for returning
-  visitors reasonably fast instead of being stuck indefinitely.
-- **Per-project accent system**: each project in `projects.ts` carries its
-  own `accent` color, layered on top of a shared black/electric-blue brand
-  system — a "branded house" rather than visually unrelated project pages.
-
-## Run locally
-
-**Prerequisites:** Node.js
-
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` to a real Gemini
-   API key (from [Google AI Studio](https://aistudio.google.com/apikey)).
-3. Run the dev server:
-   ```bash
-   npm run dev
-   ```
-
-## Build & verify
-
-Before every deploy:
-
-```bash
-npx tsc --noEmit
-npx vite build
+```sh
+npm install
+cp .env.example .env        # optional: ANTHROPIC_API_KEY, Upstash Redis
+npm run dev                 # http://localhost:4321, chat included
+npm run build               # Vercel output in .vercel/output
 ```
 
-## Deploy
+Without `ANTHROPIC_API_KEY` the chat answers from `src/data/fallbackAnswers.ts` (response header
+`x-chat-mode: fallback`). To run the built output locally with the serverless function, use
+`vercel dev` (the Vercel adapter has no `astro preview`).
 
-```bash
-gcloud run deploy get2-portfolio-live --source . --region us-east1
-```
+## Files Ron adds
+
+- `public/ron-portrait.jpg`: the hero photo. Until it exists, the build uses
+  `public/media/ron/portrait.webp`.
+- `public/ron-scott-resume.pdf`: the résumé. Until it exists, the "Résumé (PDF)" links are left out
+  of the page and the chatbot.
+
+Both are checked at build time (`astro.config.mjs`), so rebuild after adding them.
+
+## How it is built
+
+- Astro, static HTML for `/` and `/404`, deployed with `@astrojs/vercel`.
+- Server routes (Vercel functions):
+  - `POST /api/chat` (`src/pages/api/chat.ts`): Claude Haiku 5.5 via `@anthropic-ai/sdk`, streamed
+    as plain text, grounded in `src/data/grounding.ts` plus a few site rules (scope, Lyft in the
+    past tense). Messages capped at 500 characters, 11 turns per request, 32 KB body, same-origin
+    only.
+  - `/work/*` (`src/pages/work/[...slug].ts`): the long case studies now live on get2.one, so old
+    `/work/<slug>` links get a 301 to `https://get2.one/work/<slug>` (or `/work` if unknown).
+- Rate limits: 6/min and 40/hour per IP, 400/hour for the whole site (`src/lib/ratelimit.ts`).
+  Shared across instances through Upstash Redis when `KV_REST_API_URL`/`KV_REST_API_TOKEN` (set by
+  the Vercel Upstash integration) or `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` are set.
+  Without them it counts in memory per instance. The response header `x-ratelimit-store` says
+  which.
+- Secrets are read at runtime through `astro:env` (server only, never bundled). `.env` is
+  gitignored.
+- Content: `src/data/profile.ts`, `projects.ts`, `grounding.ts`, `fallbackAnswers.ts` (source of
+  truth), `contact.ts` (email, LinkedIn, résumé, availability; never a phone number) and site copy
+  in `src/data/site.ts`.
+- Motion: GSAP + Lenis on one ticker (`src/engine`), the concept driver in `src/motion/interview.ts`.
+
+## Deploying
+
+On Vercel: framework preset Astro, build command `npm run build`. Set `ANTHROPIC_API_KEY` and add
+the Upstash Redis integration in the project settings. `site` in `astro.config.mjs` is
+`https://portfolio.get2.one`; change it if this ships elsewhere.
