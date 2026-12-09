@@ -51,8 +51,21 @@ export function resetScroll() {
   state.y = 0;
   state.velocity = 0;
 }
-export function scrollToTarget(target: string | HTMLElement | number, offset = -72) {
-  if (lenis) lenis.scrollTo(target, { duration: 1.4, offset, easing: (t) => 1 - Math.pow(1 - t, 4) });
-  else if (typeof target === 'number') scrollTo({ top: target });
+let travelUntil = 0; // while a scrollToTarget trip runs, shiftScroll stands back
+export function scrollToTarget(target: string | HTMLElement | number, offset = -72, onComplete?: () => void) {
+  if (lenis) {
+    travelUntil = performance.now() + 1500;
+    lenis.scrollTo(target, { duration: 1.4, offset, easing: (t) => 1 - Math.pow(1 - t, 4), onComplete: () => { travelUntil = 0; onComplete?.(); } });
+    return;
+  }
+  if (typeof target === 'number') scrollTo({ top: target });
   else (typeof target === 'string' ? document.querySelector(target) : target)?.scrollIntoView();
+  onComplete?.();
+}
+/** Moves the scroll position by `dy` at once, to hold something still while content above it
+ *  grows. Ignored during a scrollToTarget trip: correct in its onComplete instead. */
+export function shiftScroll(dy: number) {
+  if (!dy || performance.now() < travelUntil) return;
+  if (lenis) lenis.scrollTo(lenis.scroll + dy, { immediate: true, force: true });
+  else scrollBy(0, dy);
 }

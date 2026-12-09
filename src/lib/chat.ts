@@ -1,7 +1,7 @@
 // The transcript chat. One conversation per browser tab (sessionStorage), shared by every page.
 // The page's chat section ([data-chat]) renders it; the hero form and the pill feed it questions.
 import { gsap } from 'gsap';
-import { onPage, scrollToTarget, prefersReducedMotion, ease } from '../engine';
+import { onPage, scrollToTarget, shiftScroll, prefersReducedMotion, ease } from '../engine';
 import { renderMarkdown } from './md';
 
 type Msg = { role: 'user' | 'assistant'; content: string; mode?: 'live' | 'fallback' | 'error' };
@@ -10,7 +10,18 @@ const MAX_LEN = 500; // keep in sync with /api/chat
 const load = (): Msg[] => { try { return JSON.parse(sessionStorage.getItem(KEY) || '[]'); } catch { return []; } };
 const save = (m: Msg[]) => { try { sessionStorage.setItem(KEY, JSON.stringify(m.slice(-20))); } catch {} };
 
-let busy = false;
+// Questions are answered one at a time, in order. A question asked while another is still being
+// answered shows up at once (pending) and waits its turn instead of being dropped.
+let queue: Promise<void> = Promise.resolve();
+// The question the view was last taken to. While earlier answers are still filling in above it,
+// it is held in place (the browser's own scroll anchoring picks the growing turn instead).
+let focus: HTMLElement | null = null;
+const holdFocus = (changing: HTMLElement, fn: () => void) => {
+  const f = focus && focus !== changing && focus.isConnected && changing.compareDocumentPosition(focus) & Node.DOCUMENT_POSITION_FOLLOWING ? focus : null;
+  const before = f ? f.getBoundingClientRect().top : 0;
+  fn();
+  if (f) shiftScroll(f.getBoundingClientRect().top - before);
+};
 
 function turnEl(q: string) {
   const el = document.createElement('article');
@@ -51,21 +62,24 @@ function render(root: HTMLElement) {
   root.querySelector<HTMLElement>('[data-clear]')!.hidden = msgs.length === 0;
 }
 
-async function send(root: HTMLElement, text: string) {
+/** Puts the question in the thread straight away (pending), then answers it when its turn comes.
+ *  Returns the new turn so callers can bring it into view. */
+function send(root: HTMLElement, text: string): HTMLElement | null {
   const question = text.trim().slice(0, MAX_LEN);
-  if (!question || busy) return;
-  busy = true;
+  if (!question) return null;
   const thread = root.querySelector<HTMLElement>('[data-thread]')!;
-  const status = root.querySelector<HTMLElement>('[data-status]')!;
-  const sendBtn = root.querySelector<HTMLButtonElement>('[data-send]')!;
-  sendBtn.disabled = true;
-  const history = load();
   const el = turnEl(question);
   el.classList.add('turn--pending');
   thread.append(el);
+  queue = queue.then(() => answer(root, el, question)).catch(() => {});
+  return el;
+}
+
+async function answer(root: HTMLElement, el: HTMLElement, question: string) {
+  const status = root.querySelector<HTMLElement>('[data-status]')!;
+  const history = load();
   const q = el.querySelector<HTMLElement>('.turn__q')!;
   const ans = el.querySelector<HTMLElement>('.turn__a')!;
-  if (!prefersReducedMotion()) gsap.from(el, { autoAlpha: 0, y: 24, duration: 0.7, ease: ease.out });
   status.textContent = 'Answering…';
 
   let answer = '';
@@ -89,7 +103,7 @@ async function send(root: HTMLElement, text: string) {
         if (done) break;
         answer += dec.decode(value, { stream: true });
         if (!compressed && answer.trim()) { compress(q); compressed = true; }
-        ans.innerHTML = renderMarkdown(answer);
+        holdFocus(el, () => { ans.innerHTML = renderMarkdown(answer); });
       }
     }
   } catch {
@@ -97,15 +111,27 @@ async function send(root: HTMLElement, text: string) {
     mode = 'error';
   }
   if (!compressed) compress(q);
-  ans.innerHTML = renderMarkdown(answer);
-  const note = noteFor(mode);
-  if (note) ans.insertAdjacentHTML('beforeend', `<p class="turn__note">${note}</p>`);
-  el.classList.remove('turn--pending');
+  holdFocus(el, () => {
+    ans.innerHTML = renderMarkdown(answer);
+    const note = noteFor(mode);
+    if (note) ans.insertAdjacentHTML('beforeend', `<p class="turn__note">${note}</p>`);
+    el.classList.remove('turn--pending');
+  });
+  if (!el.isConnected) return; // the conversation was cleared while this was being answered
   if (mode !== 'error') save([...history, { role: 'user', content: question }, { role: 'assistant', content: answer, mode }]);
   status.textContent = mode === 'error' ? 'The answer did not come through.' : 'Answer ready.';
   root.querySelector<HTMLElement>('[data-clear]')!.hidden = false;
-  sendBtn.disabled = false;
-  busy = false;
+}
+
+/** Scroll so the new question sits just under the fixed header, then let it rise in. */
+function bringIntoView(el: HTMLElement) {
+  focus = el;
+  const header = document.querySelector<HTMLElement>('.frame')?.offsetHeight ?? 72;
+  const gap = header + 24;
+  const top = el.getBoundingClientRect().top + scrollY - gap;
+  // If anything above grew during the trip, settle on the question once it ends.
+  scrollToTarget(Math.max(0, top), 0, () => { if (focus === el) shiftScroll(el.getBoundingClientRect().top - gap); });
+  if (!prefersReducedMotion()) gsap.from(el, { autoAlpha: 0, y: 24, duration: 0.7, delay: 0.35, ease: ease.out });
 }
 
 export function initChat() {
@@ -120,26 +146,28 @@ export function initChat() {
       const input = form.querySelector<HTMLInputElement>('input')!;
       const count = root.querySelector<HTMLElement>('[data-charcount]')!;
       const upd = () => { count.textContent = `${input.value.length}/${MAX_LEN}`; };
-      const submit = (e: Event) => { e.preventDefault(); const v = input.value; input.value = ''; upd(); send(root, v); };
+      const local = (v: string) => { const el = send(root, v); if (el && !prefersReducedMotion()) gsap.from(el, { autoAlpha: 0, y: 24, duration: 0.7, ease: ease.out }); };
+      const submit = (e: Event) => { e.preventDefault(); const v = input.value; input.value = ''; upd(); local(v); };
       form.addEventListener('submit', submit);
       input.addEventListener('input', upd);
       offs.push(() => { form.removeEventListener('submit', submit); input.removeEventListener('input', upd); });
       root.querySelectorAll<HTMLButtonElement>('[data-suggest]').forEach((b) => {
-        const fn = () => send(root, b.dataset.suggest || b.textContent || '');
+        const fn = () => local(b.dataset.suggest || b.textContent || '');
         b.addEventListener('click', fn);
         offs.push(() => b.removeEventListener('click', fn));
       });
       const clear = root.querySelector<HTMLButtonElement>('[data-clear]')!;
-      const doClear = () => { sessionStorage.removeItem(KEY); render(root); input.focus(); };
+      const doClear = () => { sessionStorage.removeItem(KEY); focus = null; render(root); input.focus(); };
       clear.addEventListener('click', doClear);
       offs.push(() => clear.removeEventListener('click', doClear));
     }
 
-    // Questions asked elsewhere on the page go to the transcript: scroll there, then send.
+    // Questions asked elsewhere on the page (hero field, hero chips, case buttons) go into the
+    // transcript at once and the view travels to that new question.
     const ask = (text: string) => {
-      if (!root || !text.trim()) return;
-      scrollToTarget(root);
-      setTimeout(() => send(root, text), prefersReducedMotion() ? 0 : 650);
+      if (!root) return;
+      const el = send(root, text);
+      if (el) bringIntoView(el);
     };
     if (hero) {
       const input = hero.querySelector<HTMLInputElement>('input')!;

@@ -8,7 +8,7 @@ import { initReveals } from './reveal';
 import { playEnter, playLeave } from './transition';
 import { prefersReducedMotion } from './env';
 
-export { onScroll, scrollState, scrollToTarget, stopScroll, startScroll } from './scroll';
+export { onScroll, scrollState, scrollToTarget, shiftScroll, stopScroll, startScroll } from './scroll';
 export { setTransition } from './transition';
 export { ease, isTouch, isMobile, prefersReducedMotion } from './env';
 
