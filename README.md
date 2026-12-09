@@ -38,9 +38,9 @@ Both are checked at build time (`astro.config.mjs`), so rebuild after adding the
   - `/work/*` (`src/pages/work/[...slug].ts`): the long case studies now live on get2.one, so old
     `/work/<slug>` links get a 301 to `https://get2.one/work/<slug>` (or `/work` if unknown).
 - Rate limits: 6/min and 40/hour per IP, 400/hour for the whole site (`src/lib/ratelimit.ts`).
-  Shared across instances through Upstash Redis when `KV_REST_API_URL`/`KV_REST_API_TOKEN` (set by
-  the Vercel Upstash integration) or `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN` are set.
-  Without them it counts in memory per instance. The response header `x-ratelimit-store` says
+  Shared across instances through Upstash Redis: it uses `KV_REST_API_URL`/`KV_REST_API_TOKEN` (set
+  by the Vercel Upstash integration) first, else `UPSTASH_REDIS_REST_URL`/`UPSTASH_REDIS_REST_TOKEN`.
+  Without a complete pair it counts in memory per instance. The response header `x-ratelimit-store` says
   which.
 - Secrets are read at runtime through `astro:env` (server only, never bundled). `.env` is
   gitignored.

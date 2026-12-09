@@ -85,9 +85,9 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 
   const ip = (request.headers.get('x-forwarded-for') || '').split(',')[0].trim() || clientAddress || 'unknown';
   const mine = await check('ip', ip, PER_IP);
-  if (!mine.ok) return text(`You’re asking quickly. Try again in ${mine.retryAfter} seconds.`, 429, { 'retry-after': String(mine.retryAfter) });
+  if (!mine.ok) return text(`You’re asking quickly. Try again in ${mine.retryAfter} seconds.`, 429, { 'retry-after': String(mine.retryAfter), 'x-ratelimit-store': limiterMode });
   const all = await check('site', 'all', GLOBAL);
-  if (!all.ok) return text(`The assistant is busy right now. Try again later, or email Ron at ${EMAIL}.`, 429, { 'retry-after': String(all.retryAfter) });
+  if (!all.ok) return text(`The assistant is busy right now. Try again later, or email Ron at ${EMAIL}.`, 429, { 'retry-after': String(all.retryAfter), 'x-ratelimit-store': limiterMode });
 
   let body: unknown;
   try { body = await request.json(); } catch { return text('Send a JSON body.', 400); }

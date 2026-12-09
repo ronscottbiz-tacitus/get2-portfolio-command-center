@@ -7,9 +7,16 @@ import { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, KV_REST_API_URL, KV_R
 export type Window = { limit: number; window: Duration; ms: number };
 export type Result = { ok: true } | { ok: false; retryAfter: number };
 
-const url = UPSTASH_REDIS_REST_URL || KV_REST_API_URL;
-const token = UPSTASH_REDIS_REST_TOKEN || KV_REST_API_TOKEN;
-const redis = url && token ? new Redis({ url, token }) : null;
+// Use one complete pair, never a URL from one and a token from the other. The Vercel Upstash
+// integration sets KV_REST_API_URL/KV_REST_API_TOKEN (preferred); a database made directly on
+// upstash.com gives UPSTASH_REDIS_REST_URL/UPSTASH_REDIS_REST_TOKEN. Neither set: in-memory.
+const pair =
+  KV_REST_API_URL && KV_REST_API_TOKEN
+    ? { url: KV_REST_API_URL, token: KV_REST_API_TOKEN }
+    : UPSTASH_REDIS_REST_URL && UPSTASH_REDIS_REST_TOKEN
+      ? { url: UPSTASH_REDIS_REST_URL, token: UPSTASH_REDIS_REST_TOKEN }
+      : null;
+const redis = pair ? new Redis(pair) : null;
 export const limiterMode = redis ? 'redis' : 'memory';
 
 // One Upstash limiter per window, created once per instance and reused.
