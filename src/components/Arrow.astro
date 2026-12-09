@@ -1,0 +1,6 @@
+---
+// Arrow glyph as SVG (Archivo's subset has no diagonal arrow). dir: 'right' | 'out' | 'down'
+const { dir = 'right' } = Astro.props as { dir?: 'right' | 'out' | 'down' };
+const d = dir === 'out' ? 'M4 12 12 4M5.5 4H12v6.5' : dir === 'down' ? 'M8 3v10M3.5 8.5 8 13l4.5-4.5' : 'M2 8h11M8.5 3.5 13 8l-4.5 4.5';
+---
+<svg class="arrow" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d={d} /></svg>

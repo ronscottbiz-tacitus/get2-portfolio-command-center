@@ -1,0 +1,161 @@
+---
+import Base from '../layouts/Base.astro';
+import Chat from '../components/Chat.astro';
+import Arrow from '../components/Arrow.astro';
+import { hero, lyftSection, workSection, works, statusText, experienceSection, studySection, askSection, site, clean } from '../data/site';
+---
+<Base home>
+  <!-- Who is Ron Scott? -->
+  <section class="hero wrap" id="who" data-chapter="who" data-chapter-q={hero.question} aria-labelledby="who-h">
+    <div class="grid qline hero__q">
+      <div class="speaker"><span class="qmark" aria-hidden="true" data-reveal="fade" data-intro>Q</span></div>
+      <h1 class="q q--mega content" id="who-h" data-q data-hero-q>
+        <span class="q__line">Who is</span>
+        <span class="q__line">Ron Scott?</span>
+      </h1>
+    </div>
+    <div class="grid hero__body">
+      <p class="who speaker" data-reveal="fade" data-intro data-delay="0.35">Ron</p>
+      <div class="hero__answer">
+        <p class="lede" data-split="lines" data-intro data-delay="0.3">{hero.answer}</p>
+        <p class="hero__meta" data-reveal="fade" data-intro data-delay="0.7">
+          <span class="status hero__status"><span class="status__dot" aria-hidden="true"></span>{site.availability}</span>
+          <span>{hero.meta}</span>
+          <a class="link" href={`mailto:${site.email}`}>Email</a>
+          <a class="link" href={site.linkedin} rel="noopener" target="_blank">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a>
+          {site.resume && <a class="link" href={site.resume} target="_blank">Résumé (PDF)<span class="sr-only"> (opens in a new tab)</span></a>}
+        </p>
+      </div>
+      <div class="hero__portrait" data-reveal="clip" data-intro data-delay="0.2">
+        <div class="portrait">
+          <img src={site.portrait} alt="Ron Scott" width="1000" height="1250" fetchpriority="high" decoding="async" />
+        </div>
+        <div class="portrait__cap">
+          <button class="toggle" type="button" data-motion-toggle aria-pressed="false"><span class="toggle__icon" aria-hidden="true"><i></i><i></i></span><span data-motion-toggle-label>Pause motion</span></button>
+        </div>
+      </div>
+      <div class="hero__ask" data-reveal="up" data-intro data-delay="0.55">
+        <form class="ask" data-hero-ask>
+          <label class="sr-only" for="hero-input">Ask a question about Ron</label>
+          <input class="ask__input" id="hero-input" name="q" type="text" maxlength="500" autocomplete="off" placeholder="Ask about Ron" data-typing required />
+          <button class="btn ask__send" type="submit" data-fill><span class="btn__fill" aria-hidden="true"></span>Ask</button>
+        </form>
+        <div class="chips" role="group" aria-label="Suggested questions">
+          {askSection.suggestions.slice(0, 3).map((s) => <button class="chip" type="button" data-ask={s}>{s}</button>)}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- What did he do at Lyft? -->
+  <section class="sec wrap" id="lyft" data-chapter="lyft" data-chapter-q={lyftSection.question} data-pill-q="Ask about Lyft" aria-labelledby="lyft-h">
+    <div class="grid qline">
+      <div class="speaker"><span class="qmark" aria-hidden="true">Q</span></div>
+      <h2 class="q content" id="lyft-h" data-q>{lyftSection.question}</h2>
+    </div>
+    <div class="grid sec__body">
+      <p class="who speaker">Ron</p>
+      <div class="lyft__meta">
+        <strong>{clean(lyftSection.title)}</strong>
+        <span class="muted">{lyftSection.team}, {lyftSection.timeline}</span>
+      </div>
+      <div class="lyft__facts" role="list" aria-label="Program results">
+        {lyftSection.facts.map((f) => (
+          <div class="fact" role="listitem"><span class="fact__v" data-count={f.value}>{f.value}</span><span class="fact__l">{f.label}</span></div>
+        ))}
+      </div>
+      <div class="lyft__answer prose">
+        {lyftSection.answer.map((p) => <p data-split="lines">{p}</p>)}
+      </div>
+      <ul class="lyft__more">
+        {lyftSection.more.map((m) => <li>{m}</li>)}
+      </ul>
+    </div>
+  </section>
+
+  <!-- What has he built? -->
+  <section class="sec sec--tight wrap" id="work" data-chapter="work" data-chapter-q={workSection.question} data-pill-q="Ask about the projects" aria-labelledby="work-h">
+    <div class="grid qline">
+      <div class="speaker"><span class="qmark" aria-hidden="true">Q</span></div>
+      <h2 class="q content" id="work-h" data-q>{workSection.question}</h2>
+    </div>
+    <div class="grid sec__body">
+      <p class="who speaker">Ron</p>
+      <p class="content lede">{workSection.answer}</p>
+      <ol class="cases">
+        {works.map((w) => (
+          <li class="case grid">
+            <p class="case__status" style={`--tick:${w.accent}`}><span class="tick" aria-hidden="true"></span>{statusText(w)}</p>
+            <figure class="case__media" data-reveal="clip">
+              <div class="case__frame">
+                <img src={w.images.src} srcset={w.images.srcset} sizes="(max-width: 767px) 92vw, 42vw" alt={`${w.name} screens`} width="960" height="540" loading="lazy" decoding="async" />
+              </div>
+              {w.caption && <figcaption class="case__cap">{w.caption}</figcaption>}
+            </figure>
+            <div class="case__text">
+              <h3 class="case__name">{w.name}</h3>
+              <p class="case__sum">{w.summary}</p>
+              <p class="case__links">
+                {w.caseStudyUrl
+                  ? <a class="case__cta" href={w.caseStudyUrl} rel="noopener" target="_blank">Full case study <Arrow /><span class="sr-only"> on {w.short}, at get2.one (opens in a new tab)</span></a>
+                  : <button class="case__cta" type="button" data-ask={`What is the ${w.short} project?`}>Ask about {w.short} <Arrow /></button>}
+                {w.liveUrl && <a class="link case__live" href={w.liveUrl} rel="noopener" target="_blank">{w.domain}<span class="sr-only"> (opens in a new tab)</span></a>}
+              </p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Where else has he worked? -->
+  <section class="sec wrap" id="experience" data-chapter="experience" data-chapter-q={experienceSection.question} data-pill-q="Ask about his experience" aria-labelledby="exp-h">
+    <div class="grid qline">
+      <div class="speaker"><span class="qmark" aria-hidden="true">Q</span></div>
+      <h2 class="q content" id="exp-h" data-q>{experienceSection.question}</h2>
+    </div>
+    <ol class="roles sec__body" style="display:block">
+      {experienceSection.roles.map((r) => (
+        <li class="role grid" data-reveal="up">
+          <p class="role__time">{r.timeline}</p>
+          <div class="role__head">
+            <h3 class="role__org">{r.org}</h3>
+            <p class="role__title">{clean(r.title)}</p>
+          </div>
+          <div class="role__text">
+            <p>{clean(r.summary)}</p>
+            {r.highlights.length > 0 && <ul>{r.highlights.map((h) => <li>{clean(h)}</li>)}</ul>}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- What has he studied? -->
+  <section class="sec sec--tight wrap" id="studied" data-chapter="studied" data-chapter-q={studySection.question} data-pill-q="Ask about his skills" aria-labelledby="study-h">
+    <div class="grid qline">
+      <div class="speaker"><span class="qmark" aria-hidden="true">Q</span></div>
+      <h2 class="q content" id="study-h" data-q>{studySection.question}</h2>
+    </div>
+    <div class="grid sec__body">
+      <p class="who speaker">Ron</p>
+      <p class="study__lede" data-split="lines">{studySection.answer}</p>
+      <div class="study__cols">
+        <div>
+          <h3 class="label" style="margin-bottom:0.8rem">Degrees and certificates</h3>
+          <ul class="study__list">
+            {studySection.certifications.map((c) => <li><b>{clean(c.name)}</b><span>{clean(c.issuer)}</span></li>)}
+          </ul>
+        </div>
+        <div>
+          <h3 class="label" style="margin-bottom:0.8rem">Skills</h3>
+          <dl class="skills">
+            {Object.entries(studySection.skills).map(([k, v]) => (<><dt>{clean(k)}</dt><dd>{v.map(clean).join(', ')}</dd></>))}
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Chat />
+</Base>
