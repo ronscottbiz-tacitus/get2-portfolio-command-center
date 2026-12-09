@@ -48,8 +48,8 @@ export const lyftSection = {
   timeline: clean(lyft.timeline),
   team: 'Culture & Belonging team',
   answer: [
-    'I joined Lyft’s Culture & Belonging team as an apprentice, in a U.S. Department of Labor Registered Apprenticeship, and designed, launched and ran an enterprise AI-literacy program from zero.',
-    'With Sabrina, I co-built the Amplify AI Champions program end to end: the intake model, a prioritization framework, a three-tier credential system, playbooks and the tracking behind it.',
+    'I joined Lyft’s Culture & Belonging team through a U.S. Department of Labor Registered Apprenticeship and helped take an enterprise AI-literacy program from zero to every business unit.',
+    'I co-built the Amplify AI Champions program end to end, first with my manager, Jasmine, and then with Sabrina when she took over the role: the intake model, a prioritization framework, a three-tier credential system, playbooks and the tracking behind it. I created most of the program’s assets and handled much of the day-to-day work behind it.',
   ],
   facts: [
     { value: '879+', label: 'nominations processed' },

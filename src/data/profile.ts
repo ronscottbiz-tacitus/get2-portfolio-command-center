@@ -30,7 +30,7 @@ export const PROFILE_INFO: ProfileInfo = {
   role: 'Designer, Builder & AI-Native Product Practitioner',
   location: 'Oakland, CA / San Francisco Bay Area',
   bio:
-    "I'm a designer, builder, and AI practitioner based in Oakland, CA. I build things — always have. I hold two Associate degrees with honors, several certifications, and years of experience mentoring students. Since 2023, I've built a portfolio of consumer apps from zero, spoken at Figma's global headquarters, earned four Google certificates (two Professional Certificates and two Essentials certificates), completed a U.S. Department of Labor Registered Apprenticeship, and run AI-enabled programs at enterprise scale at Lyft. Get2 — the company I founded — is built on the premise that what you're obligated to do can become what you get to do.",
+    "I'm a designer, builder, and AI practitioner based in Oakland, CA. I build things — always have. I hold two Associate degrees with honors, several certifications, and years of experience mentoring students. Since 2023, I've built a portfolio of consumer apps from zero, spoken at Figma's global headquarters, earned four Google certificates (two Professional Certificates and two Essentials certificates), completed a U.S. Department of Labor Registered Apprenticeship, and helped take an enterprise AI-literacy program from zero to every business unit at Lyft. Get2 — the company I founded — is built on the premise that what you're obligated to do can become what you get to do.",
 };
 
 export const EXPERIENCE: ExperienceEntry[] = [
@@ -39,9 +39,10 @@ export const EXPERIENCE: ExperienceEntry[] = [
     title: 'AI Transformation Lead / Project Specialist (Apprentice)',
     timeline: 'Aug 2025 – Aug 2026',
     summary:
-      'Culture & Belonging team. Designed, launched, and operated an enterprise AI-literacy program from zero; completed as a U.S. Department of Labor Registered Apprenticeship.',
+      'Culture & Belonging team, through a U.S. Department of Labor Registered Apprenticeship (completed). Helped take an enterprise AI-literacy program from zero to every business unit.',
     highlights: [
-      'Co-built the Amplify AI Champions program end-to-end with Sabrina: intake model, prioritization framework, three-tiered credential system, playbooks, and tracking infrastructure',
+      'Co-built the Amplify AI Champions program end to end, first with his manager, Jasmine, and then with Sabrina when she took over the role: intake model, prioritization framework, three-tiered credential system, playbooks, and tracking infrastructure',
+      "Created most of the program's assets and handled much of the day-to-day work behind it",
       '879+ nominations processed, 91% conversion rate, 279 verified Champions across 100% of business units',
       'Evaluated Gemini 1.5 Pro instruction-capacity thresholds and Workato as an enterprise automation platform; consolidated 5 fragmented AI tools into one unified dashboard',
       'Maintained 90% project-phase efficiency and 95%+ documentation accuracy with zero rework',
