@@ -3,6 +3,7 @@
 import { gsap } from 'gsap';
 import { onPage, scrollToTarget, shiftScroll, prefersReducedMotion, ease } from '../engine';
 import { renderMarkdown } from './md';
+import { track, type AskedFrom } from './analytics';
 
 type Msg = { role: 'user' | 'assistant'; content: string; mode?: 'live' | 'fallback' | 'error' };
 const KEY = 'ask-ron-v1';
@@ -25,7 +26,7 @@ const holdFocus = (changing: HTMLElement, fn: () => void) => {
 
 function turnEl(q: string) {
   const el = document.createElement('article');
-  el.className = 'turn grid';
+  el.className = 'turn grid ph-no-capture'; // what visitors ask stays out of analytics
   el.innerHTML = `<p class="who speaker">You</p><p class="turn__q content"></p><p class="who speaker" style="margin-top:1rem">AI</p><div class="turn__a content" style="margin-top:1rem"></div>`;
   el.querySelector('.turn__q')!.textContent = q;
   return el;
@@ -64,13 +65,14 @@ function render(root: HTMLElement) {
 
 /** Puts the question in the thread straight away (pending), then answers it when its turn comes.
  *  Returns the new turn so callers can bring it into view. */
-function send(root: HTMLElement, text: string): HTMLElement | null {
+function send(root: HTMLElement, text: string, from: AskedFrom): HTMLElement | null {
   const question = text.trim().slice(0, MAX_LEN);
   if (!question) return null;
   const thread = root.querySelector<HTMLElement>('[data-thread]')!;
   const el = turnEl(question);
   el.classList.add('turn--pending');
   thread.append(el);
+  track('question_asked', { from });
   queue = queue.then(() => answer(root, el, question)).catch(() => {});
   return el;
 }
@@ -83,7 +85,7 @@ async function answer(root: HTMLElement, el: HTMLElement, question: string) {
   status.textContent = 'Answering…';
 
   let answer = '';
-  let mode: Msg['mode'] = 'live';
+  let mode: NonNullable<Msg['mode']> = 'live';
   let compressed = false;
   try {
     const res = await fetch('/api/chat', {
@@ -91,7 +93,7 @@ async function answer(root: HTMLElement, el: HTMLElement, question: string) {
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ messages: [...history.slice(-10).map(({ role, content }) => ({ role, content })), { role: 'user', content: question }], context: root.dataset.context || '' }),
     });
-    mode = (res.headers.get('x-chat-mode') as Msg['mode']) || (res.ok ? 'live' : 'error');
+    mode = (res.headers.get('x-chat-mode') as Msg['mode'] | null) || (res.ok ? 'live' : 'error');
     if (!res.ok || !res.body) {
       answer = (await res.text()) || 'Something went wrong. Try again in a moment, or message Ron on LinkedIn.';
       mode = 'error';
@@ -110,6 +112,7 @@ async function answer(root: HTMLElement, el: HTMLElement, question: string) {
     answer = 'The connection dropped. Try again, or message Ron on LinkedIn.';
     mode = 'error';
   }
+  track('question_answered', { mode });
   if (!compressed) compress(q);
   holdFocus(el, () => {
     ans.innerHTML = renderMarkdown(answer);
@@ -146,13 +149,13 @@ export function initChat() {
       const input = form.querySelector<HTMLInputElement>('input')!;
       const count = root.querySelector<HTMLElement>('[data-charcount]')!;
       const upd = () => { count.textContent = `${input.value.length}/${MAX_LEN}`; };
-      const local = (v: string) => { const el = send(root, v); if (el && !prefersReducedMotion()) gsap.from(el, { autoAlpha: 0, y: 24, duration: 0.7, ease: ease.out }); };
-      const submit = (e: Event) => { e.preventDefault(); const v = input.value; input.value = ''; upd(); local(v); };
+      const local = (v: string, from: AskedFrom) => { const el = send(root, v, from); if (el && !prefersReducedMotion()) gsap.from(el, { autoAlpha: 0, y: 24, duration: 0.7, ease: ease.out }); };
+      const submit = (e: Event) => { e.preventDefault(); const v = input.value; input.value = ''; upd(); local(v, 'chat_form'); };
       form.addEventListener('submit', submit);
       input.addEventListener('input', upd);
       offs.push(() => { form.removeEventListener('submit', submit); input.removeEventListener('input', upd); });
       root.querySelectorAll<HTMLButtonElement>('[data-suggest]').forEach((b) => {
-        const fn = () => local(b.dataset.suggest || b.textContent || '');
+        const fn = () => local(b.dataset.suggest || b.textContent || '', 'chat_suggestion');
         b.addEventListener('click', fn);
         offs.push(() => b.removeEventListener('click', fn));
       });
@@ -164,19 +167,19 @@ export function initChat() {
 
     // Questions asked elsewhere on the page (hero field, hero chips, case buttons) go into the
     // transcript at once and the view travels to that new question.
-    const ask = (text: string) => {
+    const ask = (text: string, from: AskedFrom) => {
       if (!root) return;
-      const el = send(root, text);
+      const el = send(root, text, from);
       if (el) bringIntoView(el);
     };
     if (hero) {
       const input = hero.querySelector<HTMLInputElement>('input')!;
-      const submit = (e: Event) => { e.preventDefault(); const v = input.value; input.value = ''; ask(v); };
+      const submit = (e: Event) => { e.preventDefault(); const v = input.value; input.value = ''; ask(v, 'hero_form'); };
       hero.addEventListener('submit', submit);
       offs.push(() => hero.removeEventListener('submit', submit));
     }
     document.querySelectorAll<HTMLButtonElement>('[data-ask]').forEach((b) => {
-      const fn = () => ask(b.dataset.ask || '');
+      const fn = () => ask(b.dataset.ask || '', b.closest('.hero') ? 'hero_suggestion' : 'project_button');
       b.addEventListener('click', fn);
       offs.push(() => b.removeEventListener('click', fn));
     });
