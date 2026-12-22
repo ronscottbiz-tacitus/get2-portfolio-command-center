@@ -1,5 +1,6 @@
 ---
 import { ClientRouter } from 'astro:transitions';
+import Analytics from '@vercel/analytics/astro';
 import { site } from '../data/site';
 import Header from '../components/Header.astro';
 import Pill from '../components/Pill.astro';
@@ -75,9 +76,12 @@ const person = {
     </main>
     {footer && <Footer />}
     <Pill href={pillHref} label={pillLabel} />
+    <Analytics />
     <script>
       import { start } from '../engine/astro';
       import { setupMotion } from '../motion/setup';
+      import { initAnalytics } from '../lib/analytics';
+      initAnalytics();
       start(setupMotion);
     </script>
   </body>

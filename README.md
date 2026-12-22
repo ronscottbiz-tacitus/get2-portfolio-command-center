@@ -49,6 +49,16 @@ Both are checked at build time (`astro.config.mjs`), so rebuild after adding the
   in `src/data/site.ts`.
 - Motion: GSAP + Lenis on one ticker (`src/engine`), the concept driver in `src/motion/interview.ts`.
 
+## Analytics
+
+- PostHog (`src/lib/analytics.ts`): page views and clicks, plus `question_asked`, `question_answered`,
+  `contact_clicked`, `resume_opened` and `project_opened`. Every event carries `app: get2-portfolio`,
+  because all Get2 apps share one PostHog project. The text of chat questions is never sent.
+- The settings are in `.env.production` (committed, public by design), so only `npm run build` output
+  reports, and only from the live site: localhost and `*.vercel.app` send nothing.
+- Vercel Web Analytics: the `<Analytics />` component in `src/layouts/Base.astro`. It has to be turned
+  on in the Vercel project's Analytics tab.
+
 ## Deploying
 
 On Vercel: framework preset Astro, build command `npm run build`. Set `ANTHROPIC_API_KEY` and add
