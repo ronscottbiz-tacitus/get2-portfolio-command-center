@@ -73,11 +73,11 @@ Eases from the engine (`expo.out`, `expo.inOut`, `power3.out`). Compress scrubs 
 - Utility links (footer small print): colour only.
 
 ### Idle state
-The concept keeps breathing: the hero question's width drifts slowly between 118 and 125 and leans with the pointer; the ask field's placeholder types real suggested questions; the portrait loop plays. One visible "Pause motion" toggle stops all three (WCAG 2.2.2). Everything is still under reduced motion.
+The concept keeps breathing: the hero question's width drifts slowly between 118 and 125 and leans with the pointer; the ask field's placeholder types real suggested questions; the portrait is a dot head that drifts and looks at the pointer. One visible "Pause motion" toggle stops all three (WCAG 2.2.2). Everything is still under reduced motion.
 
 ### Decisions
 - **No loader.** Recruiters scan in 30 s; the hero intro (≤ 1.2 s) is the first moment.
-- **No WebGL.** Theatre scaled to a hiring audience; the type is the spectacle.
+- **One WebGL moment: the portrait.** Ron's head in white and #0052FF dots (`src/motion/head.ts`, no library). It loads after the page, over the real photo, and settles into that photo on hover, tap or Enter. Nothing else uses WebGL; the type is still the spectacle.
 - **Chat lives in the page** (a transcript section), not a floating bubble. A fixed "Ask" pill jumps to it and offers a question about the section you are in.
 
 ## Composition
@@ -86,7 +86,7 @@ HOME
 ┌───────────────────────────────────────────────────────────────┐
 │ Ron Scott      [Q: running question]        Lyft Work Exp Ask │  header
 │ [Q] Who is Ron Scott?                 (expanded, 2 lines)     │  h1 poster
-│ RON  I design and build products...      ┌──────────┐         │  answer + portrait loop
+│ RON  I design and build products...      ┌──────────┐         │  answer + dot head
 │      Oakland, CA · LinkedIn              │ portrait │         │
 │      [ Ask about Ron ............ (Ask)] └──────────┘         │  ask field + 3 chips
 ├───────────────────────────────────────────────────────────────┤

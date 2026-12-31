@@ -5,6 +5,7 @@ import { nextLabel } from '../engine/astro';
 import { startIdle } from './idle';
 import { startInterview } from './interview';
 import { buttonFill, counters, placeholderTyping, motionToggle } from './interactions';
+import { portrait } from './portrait';
 import { initChat } from '../lib/chat';
 import { askSection } from '../data/site';
 
@@ -39,5 +40,6 @@ export function setupMotion() {
   counters();
   placeholderTyping(askSection.suggestions);
   motionToggle();
+  portrait();
   initChat();
 }

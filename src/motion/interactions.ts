@@ -74,7 +74,7 @@ export const placeholderTyping = (questions: string[]) => onPage(() => {
   return () => { gsap.ticker.remove(tick); input.placeholder = base; };
 });
 
-/** One switch pauses the portrait/project videos, the typing and the breathing question. */
+/** One switch pauses the dot portrait, the project videos, the typing and the breathing question. */
 export const motionToggle = () => onPage(() => {
   const toggles = [...document.querySelectorAll<HTMLButtonElement>('[data-motion-toggle]')];
   const videos = [...document.querySelectorAll<HTMLVideoElement>('[data-motion-video]')];
