@@ -31,7 +31,7 @@ export default defineConfig({
       ANTHROPIC_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Message form (/api/contact), sent through Resend. The sender's domain must be verified there.
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
-      CONTACT_FROM: envField.string({ context: 'server', access: 'secret', default: 'Ron Scott portfolio <hello@get2.one>' }),
+      CONTACT_FROM: envField.string({ context: 'server', access: 'secret', default: 'Ron Scott portfolio <portfolio@send.get2studio.com>' }),
       CONTACT_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
       VERCEL_ENV: envField.string({ context: 'server', access: 'secret', optional: true }), // set by Vercel
       // Upstash Redis for the shared rate limiter. The Vercel Upstash integration sets the KV_* pair;
