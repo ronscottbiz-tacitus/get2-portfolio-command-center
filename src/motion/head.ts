@@ -12,7 +12,7 @@ vec3 turn(vec3 p){ float a=cos(rot.x),b=sin(rot.x); p=vec3(a*p.x+b*p.z,p.y,-b*p.
 vec4 view(vec3 p){ float k=${CAM}./(${CAM}.-p.z); vec2 q=p.xy*k*${U}+vec2(${CX}.-500.,625.-${CY}.); return vec4(q/vec2(500.,625.),-p.z/600.,1.); }`;
 const DOT_V = `precision highp float;
 attribute vec3 pos,nor,tgt; attribute float lum; attribute vec2 uv;
-uniform float px,morph,time; uniform sampler2D img; varying vec4 col; ${ROT}
+uniform float px,morph,time,dim; uniform sampler2D img; varying vec4 col; ${ROT}
 void main(){
   float r=fract(sin(dot(uv,vec2(12.9,78.2)))*43758.5);
   float m=smoothstep(0.,1.,clamp(morph*1.6-r*.6,0.,1.));
@@ -24,7 +24,7 @@ void main(){
   float l=g?.62:lum;
   vec3 c=g?vec3(.05,.36,1.):mix(vec3(0.,.32,1.),vec3(.95,.95,.94),smoothstep(.12,.55,lum));
   float a=face*(g?1.:(.4+.6*lum)*mix(.45,1.,smoothstep(.1,.7,n.z))), s=.5+1.7*l;
-  col=vec4(mix(c,ph*1.25,m),mix(a,.95,m)*(1.-smoothstep(.86,1.,morph)));
+  col=vec4(mix(c,ph*1.25,m),mix(a,.95,m)*(1.-smoothstep(.86,1.,morph))*dim);
   gl_PointSize=px*mix(s,1.+1.3*pl,m);
 }`;
 const DOT_F = `precision mediump float; varying vec4 col;
@@ -97,6 +97,8 @@ export function createHead(canvas: HTMLCanvasElement, data: ArrayBuffer, image: 
   type P = { x: number; y: number };
   // Starts as the photo, then scatters into dots.
   let aim: P | null = null, held: P | null = null, x = 0, y = 0, photo = 0, m = 1, paused = false, seen = true, dead = false, raf = 0, last = 0, clock = 0;
+  // While paused nothing moves: dots and photo cross-fade in place. 0 = dots, 1 = photo, null = not fading.
+  let fade: number | null = null;
   const set = (p: WebGLProgram, n: string, a: number, b?: number) => { const l = gl.getUniformLocation(p, n); if (b === undefined) gl.uniform1f(l, a); else gl.uniform2f(l, a, b); };
 
   function draw() {
@@ -105,38 +107,48 @@ export function createHead(canvas: HTMLCanvasElement, data: ArrayBuffer, image: 
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
     gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-    const e = ss(0, .7, m);
-    const yaw = x * (LIMIT[0] + (PHOTO[0] - LIMIT[0]) * e), pitch = y * (LIMIT[1] + (PHOTO[1] - LIMIT[1]) * e);
-    const pa = ss(.74, 1, m);
+    const f = fade === null ? null : ss(0, 1, fade), dm = f === null ? m : 0; // a fade draws both ends at rest
+    const e = ss(0, .7, dm), lim = (i: number) => LIMIT[i] + (PHOTO[i] - LIMIT[i]) * e;
+    const yaw = x * lim(0), pitch = y * lim(1);
+    const pa = f ?? ss(.74, 1, m);
     if (pa > 0) {
       gl.useProgram(pic); gl.enable(gl.DEPTH_TEST);
       attr(pic, 'pos', mb, 3, 5, 0); attr(pic, 'uv', mb, 2, 5, 3); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib);
-      set(pic, 'rot', yaw, pitch); set(pic, 'a', pa);
+      set(pic, 'rot', f === null ? yaw : x * PHOTO[0], f === null ? pitch : y * PHOTO[1]); set(pic, 'a', pa);
       gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0); gl.disable(gl.DEPTH_TEST);
+      gl.clear(gl.DEPTH_BUFFER_BIT);
     }
-    if (m < .05) {
+    if (dm < .05) {
       gl.useProgram(pic); gl.enable(gl.DEPTH_TEST); gl.colorMask(false, false, false, false);
       const l = gl.getAttribLocation(pic, 'uv'); attr(pic, 'pos', sb, 3, 3, 0); if (l >= 0) gl.disableVertexAttribArray(l);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, si); set(pic, 'rot', yaw, pitch);
       gl.drawElements(gl.TRIANGLES, hull.length, gl.UNSIGNED_SHORT, 0);
       gl.colorMask(true, true, true, true); gl.depthMask(false);
     }
-    if (m < 1) {
+    if (dm < 1) {
       gl.useProgram(dots);
       attr(dots, 'pos', db, 3, 12, 0); attr(dots, 'nor', db, 3, 12, 3); attr(dots, 'lum', db, 1, 12, 6); attr(dots, 'uv', db, 2, 12, 7); attr(dots, 'tgt', db, 3, 12, 9);
-      set(dots, 'rot', yaw, pitch); set(dots, 'morph', m); set(dots, 'time', clock); set(dots, 'px', dpr * Math.sqrt(canvas.clientWidth / 300));
+      set(dots, 'rot', yaw, pitch); set(dots, 'morph', dm); set(dots, 'dim', 1 - (f ?? 0)); set(dots, 'time', clock); set(dots, 'px', dpr * Math.sqrt(canvas.clientWidth / 300));
       gl.drawArrays(gl.POINTS, 0, Math.round(count * Math.min(1, .4 + canvas.clientWidth / 520)));
       gl.depthMask(true); gl.disable(gl.DEPTH_TEST);
     }
   }
   function frame(now: number) {
-    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; clock += dt;
-    const t = held || aim || { x: Math.sin(clock * .7) * .75, y: Math.sin(clock * .45) * .35 };
-    const k = 1 - Math.exp(-dt * 5.5); x += (t.x - x) * k; y += (t.y - y) * k;
-    m += Math.sign(photo - m) * Math.min(Math.abs(photo - m), dt / 1.05);
+    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
+    if (!paused) {
+      clock += dt;
+      const t = held || aim || { x: Math.sin(clock * .7) * .75, y: Math.sin(clock * .45) * .35 };
+      const k = 1 - Math.exp(-dt * 5.5); x += (t.x - x) * k; y += (t.y - y) * k;
+    }
+    const step = (v: number, secs: number) => v + Math.sign(photo - v) * Math.min(Math.abs(photo - v), dt / secs);
+    if (fade !== null) { fade = step(fade, .8); if (fade === photo) { m = photo; fade = null; } }
+    else m = step(m, 1.05);
     draw(); wake();
   }
-  function wake() { if (!paused && seen && !raf && !dead) raf = requestAnimationFrame(frame); }
+  const busy = () => !paused || fade !== null || m !== photo;
+  function wake() { if (busy() && seen && !raf && !dead) { raf = requestAnimationFrame(frame); } }
+  // Paused and at rest on one side: go to the other with a fade. A morph already under way finishes.
+  const settle = () => { if (paused && fade === null && m !== photo && (m === 0 || m === 1)) fade = m; if (!raf) last = performance.now(); wake(); };
   const io = new IntersectionObserver(([e]) => { seen = e.isIntersecting; if (seen) { last = performance.now(); wake(); draw(); } });
   io.observe(canvas);
   const ro = new ResizeObserver(draw); ro.observe(canvas);
@@ -149,8 +161,8 @@ export function createHead(canvas: HTMLCanvasElement, data: ArrayBuffer, image: 
     hold(dx: number, dy: number) { const c = (v: number) => Math.max(-1, Math.min(1, v)); held = { x: c(dx * 2), y: c(dy * 2) }; },
     release() { held = null; },
     forget() { aim = null; },
-    setPhoto(on: boolean) { photo = on ? 1 : 0; if (paused) { m = photo; draw(); } },
-    setPaused(p: boolean) { paused = p; if (p) { cancelAnimationFrame(raf); raf = 0; m = photo; draw(); } else { last = performance.now(); wake(); } },
+    setPhoto(on: boolean) { photo = on ? 1 : 0; settle(); },
+    setPaused(p: boolean) { paused = p; settle(); draw(); },
     destroy() { dead = true; cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
   };
 }
