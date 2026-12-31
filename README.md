@@ -37,6 +37,9 @@ Both are checked at build time (`astro.config.mjs`), so rebuild after adding the
     as plain text, grounded in `src/data/grounding.ts` plus a few site rules (scope, Lyft in the
     past tense). Messages capped at 500 characters, 11 turns per request, 32 KB body, same-origin
     only.
+  - `POST /api/contact` (`src/pages/api/contact.ts`): the "Message Ron" form, sent through Resend with
+    reply-to set to the visitor. Needs `RESEND_API_KEY` and a verified sender domain (`CONTACT_FROM`).
+    Hidden field, minimum fill time, same-origin only, 3 messages per 10 minutes per IP, 60 a day in all.
   - `/work/*` (`src/pages/work/[...slug].ts`): the long case studies now live on get2.one, so old
     `/work/<slug>` links get a 301 to `https://get2.one/work/<slug>` (or `/work` if unknown).
 - Rate limits: 6/min and 40/hour per IP, 400/hour for the whole site (`src/lib/ratelimit.ts`).
@@ -54,7 +57,7 @@ Both are checked at build time (`astro.config.mjs`), so rebuild after adding the
 ## Analytics
 
 - PostHog (`src/lib/analytics.ts`): page views and clicks, plus `question_asked`, `question_answered`,
-  `contact_clicked`, `resume_opened` and `project_opened`. Every event carries `app: get2-portfolio`,
+  `contact_clicked`, `message_sent`, `resume_opened` and `project_opened`. Every event carries `app: get2-portfolio`,
   because all Get2 apps share one PostHog project. The text of chat questions is never sent.
 - The settings are in `.env.production` (committed, public by design), so only `npm run build` output
   reports, and only from the live site: localhost and `*.vercel.app` send nothing.

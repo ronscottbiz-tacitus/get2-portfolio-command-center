@@ -1,0 +1,53 @@
+---
+// Full-screen message form. Every mailto link to Ron opens it (src/motion/contact.ts); without
+// JavaScript those links still open the visitor's email app.
+import { site } from '../data/site';
+---
+<dialog class="reach" id="reach" aria-labelledby="reach-h" data-lenis-prevent>
+  <div class="reach__in wrap">
+    <div class="reach__top">
+      <span>Message Ron</span>
+      <button class="reach__close" type="button" data-reach-close>Close <span aria-hidden="true">×</span></button>
+    </div>
+    <div class="grid qline">
+      <div class="speaker"><span class="qmark" aria-hidden="true">Q</span></div>
+      <h2 class="q content" id="reach-h" tabindex="-1" data-reach-title>What’s on your mind?</h2>
+    </div>
+    <div class="grid reach__body">
+      <form class="reach__form" data-reach-form method="post" data-astro-reload novalidate>
+        <div class="field">
+          <label for="reach-name">Your name</label>
+          <input id="reach-name" name="name" type="text" autocomplete="name" maxlength="100" required aria-describedby="reach-name-e" />
+          <p class="field__e" id="reach-name-e" hidden></p>
+        </div>
+        <div class="field">
+          <label for="reach-email">Your email</label>
+          <input id="reach-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="200" required aria-describedby="reach-email-e" />
+          <p class="field__e" id="reach-email-e" hidden></p>
+        </div>
+        <div class="field field--wide">
+          <label for="reach-message">Your message</label>
+          <textarea id="reach-message" name="message" rows="4" maxlength="5000" required aria-describedby="reach-message-e"></textarea>
+          <p class="field__e" id="reach-message-e" hidden></p>
+        </div>
+        <div class="reach__trap" aria-hidden="true"><label for="reach-x">Leave this empty</label><input id="reach-x" name="leave_empty" type="text" tabindex="-1" autocomplete="off" /></div>
+        <div class="reach__send field--wide">
+          <button class="btn reach__btn" type="submit" data-reach-send>Send message</button>
+          <p class="reach__note" role="status" data-reach-note></p>
+        </div>
+      </form>
+      <div class="reach__done" data-reach-done hidden>
+        <p class="lede" data-reach-done-text></p>
+        <button class="btn reach__btn" type="button" data-reach-close>Back to the site</button>
+      </div>
+      <div class="reach__alt">
+        <p>Rather use your own email?</p>
+        <p class="reach__addr" data-reach-addr>{site.email}</p>
+        <div class="reach__links">
+          <button type="button" data-reach-copy>Copy address</button>
+          <a href={`mailto:${site.email}`} data-mail-direct>Open email app</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</dialog>

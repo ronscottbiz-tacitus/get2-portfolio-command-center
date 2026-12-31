@@ -16,6 +16,8 @@ interface EventProps {
   question_answered: { mode: 'live' | 'fallback' | 'error' };
   /** `from` on these is the page section, e.g. who, work, ask, contact. */
   contact_clicked: { method: 'email' | 'linkedin'; from: string };
+  /** The message form reached Ron. Name, email and text are never sent. */
+  message_sent: { from: string };
   resume_opened: { from: string };
   project_opened: { project: string; link: 'live' | 'case_study'; from: string };
 }

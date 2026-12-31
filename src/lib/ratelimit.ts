@@ -1,4 +1,4 @@
-// Rate limiting for /api/chat. Shared across every serverless instance through Upstash Redis when
+// Rate limiting for /api/chat and /api/contact. Shared across every serverless instance through Upstash Redis when
 // its env vars are set; otherwise an in-memory sliding window (fine locally, per instance on Vercel).
 import { Ratelimit, type Duration } from '@upstash/ratelimit';
 import { Redis } from '@upstash/redis';

@@ -9,7 +9,7 @@ import sitemap from '@astrojs/sitemap';
 /** @param {string} f */
 const has = (f) => existsSync(new URL(`./public/${f}`, import.meta.url));
 
-// Every page is prerendered to static HTML. Only /api/chat and the /work/* redirects to get2.one
+// Every page is prerendered to static HTML. Only /api/* and the /work/* redirects to get2.one
 // run on the server (prerender = false).
 // `site` is the production URL: canonical, OG and sitemap depend on it.
 export default defineConfig({
@@ -29,6 +29,11 @@ export default defineConfig({
       // Read at runtime from the environment (.env locally, Vercel project env vars in production).
       // Never inlined into the build. All optional: without them the chat still works.
       ANTHROPIC_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Message form (/api/contact), sent through Resend. The sender's domain must be verified there.
+      RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
+      CONTACT_FROM: envField.string({ context: 'server', access: 'secret', default: 'Ron Scott portfolio <hello@get2.one>' }),
+      CONTACT_TO: envField.string({ context: 'server', access: 'secret', optional: true }),
+      VERCEL_ENV: envField.string({ context: 'server', access: 'secret', optional: true }), // set by Vercel
       // Upstash Redis for the shared rate limiter. The Vercel Upstash integration sets the KV_* pair;
       // a direct Upstash database gives the UPSTASH_* pair. Either works.
       UPSTASH_REDIS_REST_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
