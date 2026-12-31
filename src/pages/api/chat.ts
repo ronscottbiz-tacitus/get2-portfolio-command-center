@@ -1,4 +1,4 @@
-// POST /api/chat: the only server route. Answers questions about Ron with Claude Haiku 5.5,
+// POST /api/chat. Answers questions about Ron with Claude Haiku 5.5,
 // grounded in src/data/grounding.ts. Without ANTHROPIC_API_KEY (or if the API fails) it answers
 // from src/data/fallbackAnswers.ts. Rate-limited per IP and overall (shared through Upstash Redis
 // when configured, see src/lib/ratelimit.ts); message length is capped.

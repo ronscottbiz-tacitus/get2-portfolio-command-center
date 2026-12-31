@@ -6,6 +6,7 @@ import { startIdle } from './idle';
 import { startInterview } from './interview';
 import { buttonFill, counters, placeholderTyping, motionToggle } from './interactions';
 import { portrait } from './portrait';
+import { contactPanel } from './contact';
 import { initChat } from '../lib/chat';
 import { askSection } from '../data/site';
 
@@ -41,5 +42,6 @@ export function setupMotion() {
   placeholderTyping(askSection.suggestions);
   motionToggle();
   portrait();
+  contactPanel();
   initChat();
 }
