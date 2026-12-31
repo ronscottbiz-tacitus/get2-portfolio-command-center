@@ -22,6 +22,8 @@ Without `ANTHROPIC_API_KEY` the chat answers from `src/data/fallbackAnswers.ts` 
 
 - `public/ron-portrait.jpg`: the hero photo. Until it exists, the build uses
   `public/media/ron/portrait.webp`.
+  The dot head settles into this exact photo: its depth map and dot targets are in
+  `public/media/ron/head.bin`, so a new photo needs a new `head.bin` too.
 - `public/ron-scott-resume.pdf`: the résumé. Until it exists, the "Résumé (PDF)" links are left out
   of the page and the chatbot.
 

@@ -195,6 +195,9 @@ html:not(.motion) .btn:focus-visible { color: #fff; border-color: var(--c-accent
 .hero__meta .link { display: inline-block; padding-block: 0.2rem; }
 .portrait { position: relative; aspect-ratio: 4 / 5; background: #000; overflow: clip; }
 .portrait video, .portrait img { width: 100%; height: 100%; object-fit: cover; }
+.portrait canvas, .portrait__swap { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portrait__swap { padding: 0; border: 0; background: none; cursor: default; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.portrait__swap:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: -2px; }
 .portrait__cap { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-top: 0.75rem; font-size: var(--t-xs); color: var(--c-muted); }
 .toggle { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2rem; padding: 0 0.1rem; color: var(--c-fg); font-size: var(--t-xs); font-weight: 600; font-variation-settings: 'wdth' 100; transition: font-variation-settings 0.45s cubic-bezier(0.165, 0.84, 0.44, 1); }
 @media (hover: hover) { .toggle:hover { font-variation-settings: 'wdth' 125; } }
@@ -213,8 +216,7 @@ html:not(.motion) .btn:focus-visible { color: #fff; border-color: var(--c-accent
 @media (max-width: 767px) {
   .hero { min-height: auto; }
   .hero__answer, .hero__ask, .hero__body > .who { grid-column: 1 / -1; grid-row: auto; }
-  .hero__portrait { grid-row: 1; grid-column: 1 / span 2; justify-self: start; align-self: start; max-width: 7rem; }
-  .hero__portrait .portrait__cap { display: none; }
+  .hero__portrait { grid-row: 1; grid-column: 1 / -1; justify-self: start; align-self: start; max-width: 12rem; }
   .hero__body { align-items: start; }
 }
 
