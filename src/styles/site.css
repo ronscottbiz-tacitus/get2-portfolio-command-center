@@ -190,7 +190,7 @@ html:not(.motion) .btn:focus-visible { color: #fff; border-color: var(--c-accent
 .hero__body > .who { grid-row: 1; align-self: start; }
 .hero__answer { grid-column: 3 / span 6; grid-row: 1; }
 .hero__answer .lede { max-width: 36ch; }
-.hero__meta { margin-top: 1.4rem; display: flex; flex-wrap: wrap; gap: 0.4rem 1.6rem; font-size: var(--t-s); color: var(--c-muted); }
+.hero__meta { margin-top: 1.4rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.6rem; font-size: var(--t-s); color: var(--c-muted); }
 .hero__portrait { grid-column: 10 / span 3; grid-row: 1 / span 2; align-self: end; justify-self: end; width: 100%; max-width: 20rem; }
 .hero__meta .link { display: inline-block; padding-block: 0.2rem; }
 .portrait { position: relative; aspect-ratio: 4 / 5; background: #000; overflow: clip; }
