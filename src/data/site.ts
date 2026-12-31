@@ -71,6 +71,8 @@ export type Work = Get2Project & { slug: string; short: string; summary: string;
 const summaries: Record<string, string> = {
   get2share:
     'A live event photo-sharing web app with nothing to install: every guest’s phone becomes part of one shared camera system. Guests join by QR code or event code, and every photo lands in one live gallery. I load-tested it with simulated guests and ran think-aloud usability sessions that changed the product.',
+  'shelter-ridge':
+    'A client site for Stephen Keany Marks, who is serializing his first novel. I designed the homepage as an 1856 newspaper from the world of the book, with Chapter 1 to read and a signup for the next one. Mobile speed went from 74 on the old site to 100.',
   'the-board':
     'An interactive simulation of California parole suitability hearings, built to teach insight, accountability and how institutional release works. It models the hearing procedure and its narrative logic so people can prepare and practice.',
   'bus-a-lead-pinochle':
@@ -113,11 +115,11 @@ export const works: Work[] = GET2_PROJECTS.map((p) => ({
   images: imageFor(p),
 }));
 
-export const statusText = (w: Work) => (w.status === 'Live' ? 'Live' : w.status === 'Prototype' ? 'Prototype' : 'Concept, not built');
+export const statusText = (w: Work) => (w.client ? 'Live client site' : w.status === 'Live' ? 'Live' : w.status === 'Prototype' ? 'Prototype' : 'Concept, not built');
 
 export const workSection = {
   question: 'What has he built?',
-  answer: `Since 2023 I have built the Get2 family on my own: design, front end and product calls. ${works.filter((w) => w.status === 'Live').length} are live, one is a tested prototype and one is a concept. Each has the short version here and the full case study on get2.one.`,
+  answer: `Since 2023 I have built the Get2 family on my own: design, front end and product calls. ${works.filter((w) => w.status === 'Live' && !w.client).length} are live, one is a tested prototype and one is a concept. Each has the short version here and the full case study on get2.one. I also build websites for clients as Get2 Studio, starting with Shelter Ridge Books.`,
 };
 
 const MONTHS = 'janfebmaraprmayjunjulaugsepoctnovdec';

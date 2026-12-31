@@ -38,14 +38,14 @@ Ron joined Lyft's Culture & Belonging team through a **U.S. Department of Labor 
   {
     id: 'projects',
     tags: ['project', 'build', 'built', 'get2', 'app', 'product', 'portfolio', 'game', 'puzzle', 'pinochle', 'board', 'grocery'],
-    content: `### 🛠️ The Get2 Project Family\n${projectsSection}`,
+    content: `### 🛠️ Get2 Projects and Client Work\n${projectsSection}`,
   },
   {
     id: 'experience',
     tags: ['experience', 'work', 'job', 'career', 'history', 'employer', 'lyft', 'crop', 'urban alchemy', 'tutor', 'aspire'],
     content: `### 💼 Professional Experience Summary
 * **Lyft — AI Transformation Lead / Project Specialist (Apprentice)** (Aug 2025 – Aug 2026): Through a U.S. Department of Labor Registered Apprenticeship, helped take an enterprise AI-literacy program from zero to every business unit. Co-built the Amplify AI Champions program, first with his manager, Jasmine, then with Sabrina, and created most of its assets: 879+ nominations processed, 279 verified Champions.
-* **Get2 — Founder & Product Builder** (Jun 2023 – Present): Solo-built ${GET2_PROJECTS.length} consumer products spanning games, civic tech, and retail tech — from live launches to early-stage concepts.
+* **Get2 — Founder & Product Builder** (Jun 2023 – Present): Solo-built ${GET2_PROJECTS.filter((p) => !p.client).length} consumer products spanning games, civic tech, and retail tech — from live launches to early-stage concepts.
 * **Urban Alchemy — Care Coordinator & Data Systems** (Dec 2023 – Aug 2025): Field coordination and case-data systems work across Salesforce and municipal HMIS platforms.
 * **CROP Organization — UX/UI Design & Development Intern/Fellow** (Mar 2023 – Apr 2024): Featured on the Figma blog and spoke at Figma's global headquarters.`,
   },

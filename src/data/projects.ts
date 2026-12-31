@@ -19,6 +19,8 @@ export interface Get2Project {
   description: string;
   highlights: string[];
   techStack: string[];
+  client?: boolean; // built for someone else through Get2 Studio; not counted as a Get2 product
+  quote?: { text: string; name: string; role: string }; // the client's own words, never edited
 }
 
 export const GET2_PROJECTS: Get2Project[] = [
@@ -49,6 +51,33 @@ export const GET2_PROJECTS: Get2Project[] = [
       'Build path: prototyped in Emergent, rebuilt in Google AI Studio, then moved off AI Studio entirely to build with Claude — now runs on Vercel with its own Firebase project, auto-deploys from GitHub, and uses preview branches so every feature is tested before it goes live',
     ],
     techStack: ['React', 'TypeScript', 'Vite', 'Tailwind', 'Firebase', 'Vercel'],
+  },
+  {
+    id: 'shelter-ridge',
+    imageUrl: '/projects/shelter-ridge.jpg',
+    name: 'Shelter Ridge Books',
+    tagline: 'A novelist’s website designed as an 1856 newspaper',
+    category: 'Client Website / Publishing',
+    status: 'Live',
+    client: true,
+    liveUrl: 'https://shelterridgebooks.com',
+    caseStudyUrl: 'https://www.get2studio.com/work/shelter-ridge',
+    domain: 'shelterridgebooks.com',
+    accent: '#D9A441',
+    quote: {
+      text: 'To call him a true artist is an understatement.',
+      name: 'Stephen Keany Marks, PhD',
+      role: 'CEO and Principal, Shelter Ridge Books Inc.',
+    },
+    description:
+      "A client website Ron designed and built through Get2 Studio, his website business, for Stephen Keany Marks and his serialized historical novel, Gold, Blood, Ink, and Opium. It is not one of Ron's own Get2 products. The homepage is a newspaper from the novel's world: The Daily Post of the Barbary Coast, dated October 26, 1856. The previous site was mostly leftover template content around the author's own book cover.",
+    highlights: [
+      'Mobile speed went from 74 on the old site (Nov 2026) to 100 on the new one (Dec 2026), and desktop from 71 to 100, both on Google PageSpeed scores',
+      'The first version was live two weeks after the kickoff call',
+      'Chapter 1 has its own reading page, scenes from the chapter run as numbered plates, and signups connect to the newsletter that sends new chapters',
+      'The client wrote: "We couldn’t be more pleased with the website he created for our publishing company, Shelter Ridge Books."',
+    ],
+    techStack: ['HTML', 'CSS', 'JavaScript', 'Vercel'],
   },
   {
     id: 'the-board',

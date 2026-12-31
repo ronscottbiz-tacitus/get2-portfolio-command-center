@@ -5,7 +5,7 @@ import { GET2_PROJECTS } from '../../data/projects';
 
 export const prerender = false;
 
-const slugs = new Set(GET2_PROJECTS.flatMap((p) => (p.caseStudyUrl ? [p.caseStudyUrl.split('/work/')[1]] : [])));
+const slugs = new Set(GET2_PROJECTS.flatMap((p) => (p.caseStudyUrl && !p.client ? [p.caseStudyUrl.split('/work/')[1]] : [])));
 
 export const ALL: APIRoute = ({ params }) => {
   const slug = (params.slug || '').replace(/\/+$/, '');
